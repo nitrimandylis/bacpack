@@ -14,3 +14,10 @@ test("a tile with the CAS Project icon is a project, one without is not", () => 
   expect(experiences.map((e) => [e.name, e.project])).toEqual([["Kizuna", true], ["Gym", false]]);
   expect(experiences[0].badges).toEqual(["School-based"]);
 });
+
+test("each hours entry keeps its strand", () => {
+  const hours = `<span class="hour-type-hint-c" data-bs-title="10 hours"></span>` +
+    `<span class="hour-type-hint-s" data-bs-title="5 hours"></span>`;
+  const [experience] = parseExperiences(tile("3", "Brochure", hours));
+  expect(experience.hours).toEqual(["Creativity: 10 hours", "Service: 5 hours"]);
+});

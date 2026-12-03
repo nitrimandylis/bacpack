@@ -21,6 +21,8 @@ export async function listExperiences(): Promise<Experience[]> {
   return parseExperiences(await get(CAS_PATH));
 }
 
+const STRANDS: Record<string, string> = { c: "Creativity", a: "Activity", s: "Service" };
+
 export function parseExperiences(html: string): Experience[] {
   const cards = html.split("activity-tile").slice(1);
   const experiences: Experience[] = [];
@@ -32,7 +34,10 @@ export function parseExperiences(html: string): Experience[] {
       id: link[1],
       name: stripTags(link[2]),
       badges: [...card.matchAll(/badge-label">([^<]+)<\/span>/g)].map((m) => m[1].trim()),
-      hours: [...card.matchAll(/hour-type-hint-\w"[^>]*data-bs-title="([^"]+)"/g)].map((m) => m[1]),
+      // The strand is only in the class name (hour-type-hint-c/a/s), so keep it with the hours.
+      hours: [...card.matchAll(/hour-type-hint-(\w)"[^>]*data-bs-title="([^"]+)"/g)].map(
+        (m) => `${STRANDS[m[1]] ?? m[1]}: ${m[2]}`,
+      ),
       reflections: card.match(/reflections-count'>([^<]+)</)?.[1].trim() ?? "0 reflections",
       // ManageBac marks a CAS Project with an icon on the tile, not a badge.
       project: card.includes('alt="CAS Project"'),
