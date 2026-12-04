@@ -379,3 +379,89 @@ export async function addPhotos(experienceId: string, paths: string[], caption: 
   const names = paths.map((p) => p.split("/").pop() ?? p);
   await post(path, buildPhotosForm(files, names, caption, csrfToken(html)));
 }
+
+// Reflections already posted to an experience: journals, albums, files, links.
+// Each one is a `div.evidence` with its kind in the class list
+// (journal-evidence, album-evidence, ...). Mapped from the live page 2026-12-04.
+export type Reflection = {
+  id: string;
+  kind: string;
+  date: string;
+  photos: number;
+  text: string;
+};
+
+export function parseReflections(html: string): Reflection[] {
+  const reflections: Reflection[] = [];
+  const parts = html.split("<div class='evidence f-tile").slice(1);
+
+  for (const part of parts) {
+    const head = part.match(/(\w+)-evidence[^']*' id='evidence_(\d+)'/);
+    if (!head) continue;
+    // Everything after the actions menu is the entry itself.
+    const content = part.split("</ul>").slice(1).join("</ul>");
+    const body = content.split("<div class='body'>")[1] ?? "";
+    reflections.push({
+      id: head[2],
+      kind: head[1],
+      date: part.match(/color-secondary'>([^<]+)</)?.[1].trim() ?? "",
+      photos: body.split("<div class='photo'").length - 1,
+      text: stripTags(body),
+    });
+  }
+  return reflections;
+}
+
+export async function listReflections(experienceId: string): Promise<Reflection[]> {
+  return parseReflections(await get(`${CAS_PATH}/${experienceId}/reflections`));
+}
+
+// The edit form exists for journals only, and it posts every field it has:
+// the body and the learning-outcome checkboxes. Whatever is not sent is
+// cleared, so read the ticked outcomes first and send them back unchanged.
+export type CurrentReflection = { body: string; outcomeIds: string[] };
+
+export function parseReflectionForm(html: string): CurrentReflection {
+  if (!html.includes("edit_evidence")) {
+    throw new Error("No edit form. Only journal reflections can be edited, not albums or files.");
+  }
+  const body = html.match(/name="evidence\[body\]"[^>]*>([\s\S]*?)<\/textarea>/)?.[1] ?? "";
+  const outcomeIds = [...html.matchAll(/<input[^>]*name="evidence\[learning_outcome_ids\]\[\]"[^>]*>/g)]
+    .filter((match) => match[0].includes("checked"))
+    .map((match) => match[0].match(/value="(\d+)"/)?.[1])
+    .filter((id): id is string => Boolean(id));
+  return { body: decodeEntities(body), outcomeIds };
+}
+
+export async function fetchReflection(experienceId: string, id: string): Promise<CurrentReflection> {
+  return parseReflectionForm(await get(`${CAS_PATH}/${experienceId}/reflections/${id}/edit`));
+}
+
+export function buildReflectionEditForm(body: string, outcomeIds: string[], token: string): URLSearchParams {
+  const form = new URLSearchParams();
+  form.set("authenticity_token", token);
+  form.set("_method", "patch");
+  form.set("evidence[body]", body);
+  // The empty value is what the browser sends too: it means "none ticked".
+  form.append("evidence[learning_outcome_ids][]", "");
+  for (const id of outcomeIds) form.append("evidence[learning_outcome_ids][]", id);
+  form.set("commit", "Save Changes");
+  return form;
+}
+
+export async function updateReflection(experienceId: string, id: string, body: string): Promise<void> {
+  const path = `${CAS_PATH}/${experienceId}/reflections/${id}`;
+  const html = await get(`${path}/edit`);
+  const current = parseReflectionForm(html);
+  await post(path, buildReflectionEditForm(body, current.outcomeIds, csrfToken(html)));
+}
+
+// Works for every kind, albums included. No undo.
+export async function deleteReflection(experienceId: string, id: string): Promise<void> {
+  const listPath = `${CAS_PATH}/${experienceId}/reflections`;
+  const html = await get(listPath);
+  const form = new URLSearchParams();
+  form.set("authenticity_token", csrfToken(html));
+  form.set("_method", "delete");
+  await post(`${listPath}/${id}`, form);
+}

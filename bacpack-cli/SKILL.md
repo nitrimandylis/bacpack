@@ -72,6 +72,9 @@ bacpack cas edit --experience NAME [same flags] [--confirm]
 bacpack cas delete --experience NAME [--confirm]
 bacpack cas reflect --experience NAME --body-file FILE.html [--confirm]
 bacpack cas photos --experience NAME FILE... [--caption TEXT] [--confirm]
+bacpack cas reflections --experience NAME [--json]       # posted entries with ids
+bacpack cas edit-reflection --experience NAME --id N --body-file FILE.html [--confirm]
+bacpack cas delete-reflection --experience NAME --id N [--confirm]
 
 bacpack portfolio add --class NAME --body-file FILE.html --tags a,b --works a,b [--confirm]
 bacpack portfolio edit --class NAME --id N [--body-file F] [--tags a,b] [--works a,b] [--confirm]
@@ -89,6 +92,9 @@ bacpack portfolio star|delete --class NAME --id N [--confirm]
   HTML or the entry renders headless. `--body-file` takes HTML and passes it through unchanged.
 - **`cas reflect` takes a body and nothing else.** That form has no learning-outcome checkboxes,
   and its `url` field accepts a value then discards it. There are deliberately no flags for either.
+- **Run `cas reflections` before editing or deleting one.** `--id` comes from it. Only journals
+  can be edited (body only; the ticked outcomes are kept); albums can only be deleted and
+  re-uploaded. Delete has no undo, so delete only the ids the user named.
 - **Photos go in with `cas photos`, not in a reflection body.** One run is one album entry; the
   caption, if given, goes on every photo. Album entries cannot be edited from the CLI, so check the
   file list in the preview before `--confirm`.

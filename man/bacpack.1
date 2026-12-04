@@ -84,6 +84,17 @@ Add a reflection. Body only: the form carries no other usable field.
 Upload photos to an experience. Every file in one run becomes one album entry,
 and the caption goes on each photo.
 .TP
+.B "cas reflections \-\-experience \fINAME\fR"
+List the entries posted to an experience with their ids: journals, albums,
+files and links.
+.TP
+.B "cas edit\-reflection \-\-experience \fINAME\fB \-\-id \fIN\fB \-\-body\-file \fIFILE\fR"
+Replace a journal reflection's body. Its ticked learning outcomes are read
+first and sent back unchanged. Albums and files have no edit form.
+.TP
+.B "cas delete\-reflection \-\-experience \fINAME\fB \-\-id \fIN\fR"
+Delete any entry, albums included. There is no undo.
+.TP
 .B "task \fITITLE\fB [\-\-class \fINAME\fB] [\-\-download \fIDIR\fB]"
 One upcoming task: the description the teacher wrote and the files attached to
 it. \fITITLE\fR is part of the task title, its numeric id, or its

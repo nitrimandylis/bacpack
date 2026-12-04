@@ -55,16 +55,19 @@ nick@bacpack:~$ bacpack due --days 14
 | 09 | **`cas delete`** | removes one, after showing you its hours and reflection count |
 | 10 | **`cas reflect`** | adds a reflection to an experience, found by name. body only, see below |
 | 11 | **`cas photos`** | uploads photos to an experience as one album, with an optional caption |
-| 12 | **`class units`** | unit plans with their status and HL/SL badges |
-| 13 | **`class files`** | every file in the class, folder by folder. `--match` narrows, `--download DIR` saves |
-| 14 | **`class discussions`** | discussion posts in full: date, category, author and the body teachers put the homework in |
-| 15 | **`year discussions`** | posts to your whole year group ("Class of 2027"), where coordinators put CAS rules and exam registration |
-| 16 | **`portfolio list`** | portfolio entries with their tags and the first lines of each body |
-| 17 | **`portfolio tags`** | the works and the whole IB tag taxonomy, grouped. works change every September |
-| 18 | **`portfolio add`** | adds an entry. `--tags concepts/culture` by name, no id lookup |
-| 19 | **`portfolio edit`** | changes an entry. anything you don't pass keeps its current value |
-| 20 | **`portfolio star`** | toggles the star |
-| 21 | **`portfolio delete`** | removes an entry, after showing you which one |
+| 12 | **`cas reflections`** | lists what is posted to an experience: journals, albums and their ids |
+| 13 | **`cas edit-reflection`** | replaces a journal's body by `--id`, keeping its ticked outcomes |
+| 14 | **`cas delete-reflection`** | removes any entry by `--id`, albums included. no undo |
+| 15 | **`class units`** | unit plans with their status and HL/SL badges |
+| 16 | **`class files`** | every file in the class, folder by folder. `--match` narrows, `--download DIR` saves |
+| 17 | **`class discussions`** | discussion posts in full: date, category, author and the body teachers put the homework in |
+| 18 | **`year discussions`** | posts to your whole year group ("Class of 2027"), where coordinators put CAS rules and exam registration |
+| 19 | **`portfolio list`** | portfolio entries with their tags and the first lines of each body |
+| 20 | **`portfolio tags`** | the works and the whole IB tag taxonomy, grouped. works change every September |
+| 21 | **`portfolio add`** | adds an entry. `--tags concepts/culture` by name, no id lookup |
+| 22 | **`portfolio edit`** | changes an entry. anything you don't pass keeps its current value |
+| 23 | **`portfolio star`** | toggles the star |
+| 24 | **`portfolio delete`** | removes an entry, after showing you which one |
 
 Every read takes `--json`. Every write previews and exits; `--confirm` is what actually posts.
 
@@ -82,7 +85,7 @@ Two ManageBac quirks worth knowing. A CAS group can only be set when the experie
 
 `portfolio list` walks every page. The index holds ten entries a page, and reading only the first one returned the newest ten with exit code 0, which is indistinguishable from a class that has ten. A Greek class with sixteen entries reported ten, and the six it dropped were the oldest. The loop stops on the first page that adds nothing new, so a short portfolio still costs one request and a long one costs a request per ten entries.
 
-The experience flags are shared by `cas add` and `cas edit`: `--name`, `--start`, `--end`, `--creativity`, `--action`, `--service`, `--service-type`, `--approaches`, `--outcomes`, `--group`, `--notes-file`, `--project`, `--notify-advisor` and `--supervisor-name`, `-title`, `-email`, `-phone`. `cas edit`, `cas delete`, `cas reflect` and `cas photos` find the experience with `--experience NAME`, and `portfolio edit`, `star` and `delete` take `--id N`. `--notify-advisor` is off unless passed, and `cas add` only: ManageBac's edit form has no such field, so `cas edit` rejects it.
+The experience flags are shared by `cas add` and `cas edit`: `--name`, `--start`, `--end`, `--creativity`, `--action`, `--service`, `--service-type`, `--approaches`, `--outcomes`, `--group`, `--notes-file`, `--project`, `--notify-advisor` and `--supervisor-name`, `-title`, `-email`, `-phone`. `cas edit`, `cas delete`, `cas reflect`, `cas photos`, `cas reflections`, `cas edit-reflection` and `cas delete-reflection` find the experience with `--experience NAME`, and `portfolio edit`, `star` and `delete` take `--id N`. `--notify-advisor` is off unless passed, and `cas add` only: ManageBac's edit form has no such field, so `cas edit` rejects it.
 
 `--class` takes part of a class name, not an id: `--class biology`. Ids change each school year, and every class exposes the portfolio route, so a name is both safer and shorter than the number.
 

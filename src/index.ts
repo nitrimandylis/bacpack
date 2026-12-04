@@ -27,6 +27,9 @@ const HELP = `bacpack - ManageBac from the terminal
   bacpack cas delete --experience NAME [--confirm]
   bacpack cas reflect --experience NAME --body-file FILE.html [--confirm]
   bacpack cas photos --experience NAME FILE... [--caption TEXT] [--confirm]
+  bacpack cas reflections --experience NAME [--json]
+  bacpack cas edit-reflection --experience NAME --id N --body-file FILE.html [--confirm]
+  bacpack cas delete-reflection --experience NAME --id N [--confirm]
 
   experience flags (on edit, anything omitted keeps its current value):
     --creativity H  --action H  --service H     hours per strand
@@ -416,6 +419,58 @@ async function main(): Promise<void> {
 
     await cas.addPhotos(experience.id, paths, values.caption ?? "");
     console.log("Posted.");
+    return;
+  }
+
+  if (command === "cas" && sub === "reflections") {
+    const experience = await cas.resolveExperience(required("experience"));
+    const reflections = await cas.listReflections(experience.id);
+    print(
+      reflections,
+      reflections.map((r) => {
+        const what = r.kind === "album" ? `${r.photos} photos` : r.text.slice(0, 70);
+        return `${r.id}  ${r.kind.padEnd(8)} ${r.date.padEnd(18)} ${what}`;
+      }),
+    );
+    return;
+  }
+
+  if (command === "cas" && sub === "edit-reflection") {
+    const experience = await cas.resolveExperience(required("experience"));
+    const id = required("id");
+    const current = await cas.fetchReflection(experience.id, id);
+    const body = readFile("body-file");
+
+    const ok = previewed([
+      ["experience", experience.name],
+      ["reflection", id],
+      ["was", `${current.body.length} chars, starts: ${current.body.slice(0, 60).replace(/\s+/g, " ")}`],
+      ["becomes", `${body.length} chars, starts: ${body.slice(0, 60).replace(/\s+/g, " ")}`],
+      ["outcomes", `${current.outcomeIds.length} ticked, kept as they are`],
+    ]);
+    if (!ok) return;
+
+    await cas.updateReflection(experience.id, id, body);
+    console.log("Saved.");
+    return;
+  }
+
+  if (command === "cas" && sub === "delete-reflection") {
+    const experience = await cas.resolveExperience(required("experience"));
+    const id = required("id");
+    const target = (await cas.listReflections(experience.id)).find((r) => r.id === id);
+    if (!target) throw new Error(`No reflection ${id} on ${experience.name}. Run cas reflections.`);
+
+    const ok = previewed([
+      ["experience", experience.name],
+      ["delete", `${target.id} ${target.kind}, ${target.date}`],
+      ["contents", target.kind === "album" ? `${target.photos} photos` : target.text.slice(0, 80)],
+      ["undo", "none, this is permanent"],
+    ]);
+    if (!ok) return;
+
+    await cas.deleteReflection(experience.id, id);
+    console.log("Deleted.");
     return;
   }
 
