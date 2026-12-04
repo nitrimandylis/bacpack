@@ -55,6 +55,10 @@ Nothing is committed. Candidates, roughly in order of usefulness:
   (`cas photos`, 2026-10-26): the reflection form is already multipart, and the same POST with
   `type=AlbumEvidence` makes an album. That made coursework submission a smaller build than it
   looked: the multipart client exists now.
+- **CAS reflections can be listed, edited and deleted** (2026-12-04): `cas reflections` reads
+  each entry's id and kind off the experience page, `cas edit-reflection` replaces a journal's body
+  and resends its ticked outcomes, `cas delete-reflection` removes any entry. Albums have no edit
+  form, so changing one means deleting it and uploading again.
 - **`portfolio pdf`**, since ManageBac already renders one server-side.
 - **`class_stream`**, only if it turns out to be server-rendered somewhere. It returns no items in
   the page source for any class tested.
@@ -64,7 +68,7 @@ unbuilt, absent.
 
 ## Status
 
-Every command has been exercised against a live account, including the writes and a full 67-file
+Every command has been exercised against a live account (`cas edit-reflection` and `cas delete-reflection` on their first real use, 2026-12-04), including the writes and a full 67-file
 download. Zero runtime dependencies, 40 tests over the parts with real logic (year inference,
 duplicate deadlines, label resolution across punctuation differences, the file rows, whose
 JSON arrives double-escaped inside an HTML attribute, discussion posts, which sit in sibling
