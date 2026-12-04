@@ -412,8 +412,27 @@ export function parseReflections(html: string): Reflection[] {
   return reflections;
 }
 
-export async function listReflections(experienceId: string): Promise<Reflection[]> {
-  return parseReflections(await get(`${CAS_PATH}/${experienceId}/reflections`));
+// The page holds ten entries and links to .../reflections/page/2 for the rest.
+// Walk the pages until one adds nothing new, which also stops on a server that
+// sends an out-of-range page back to page one.
+export async function listReflections(
+  experienceId: string,
+  fetchPage: (path: string) => Promise<string> = get,
+): Promise<Reflection[]> {
+  const base = `${CAS_PATH}/${experienceId}/reflections`;
+  const all: Reflection[] = [];
+  const seen = new Set<string>();
+
+  for (let page = 1; ; page++) {
+    const path = page === 1 ? base : `${base}/page/${page}`;
+    const fresh = parseReflections(await fetchPage(path)).filter((r) => !seen.has(r.id));
+    if (fresh.length === 0) break;
+    for (const r of fresh) {
+      seen.add(r.id);
+      all.push(r);
+    }
+  }
+  return all;
 }
 
 // The edit form exists for journals only, and it posts every field it has:

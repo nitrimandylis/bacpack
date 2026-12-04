@@ -37,3 +37,17 @@ test("editing keeps the ticked outcomes and only the ticked ones", () => {
 test("an album has no edit form, so editing one fails loudly", () => {
   expect(() => parseReflectionForm("<html></html>")).toThrow("Only journal");
 });
+
+test("reflections walk every page, and stop when a page repeats", async () => {
+  const entry = (id: string) =>
+    `<div class='evidence f-tile journal-evidence' id='evidence_${id}'><ul></ul><div class='body'>x</div></div>`;
+  const pages: Record<string, string> = {
+    "/student/ib/activity/cas/9/reflections": entry("1") + entry("2"),
+    "/student/ib/activity/cas/9/reflections/page/2": entry("3"),
+    // ManageBac sends page one back for a page past the end.
+    "/student/ib/activity/cas/9/reflections/page/3": entry("1") + entry("2"),
+  };
+  const { listReflections } = await import("./cas.ts");
+  const all = await listReflections("9", async (path) => pages[path]);
+  expect(all.map((r) => r.id)).toEqual(["1", "2", "3"]);
+});
